@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "respondent": "R1",
+    "submitted_local": "23.11.2026 14:15",
+    "source_image": "photo_2026-11-28_11-43-35.jpg",
+    "question": "Какие мероприятия планируются в ближайшее время и как на них записаться?",
+    "topic": "events"
+  },
+  {
+    "id": 2,
+    "respondent": "R1",
+    "submitted_local": "23.11.2026 14:15",
+    "source_image": "photo_2026-11-28_11-43-35.jpg",
+    "question": "Где и когда проходят встречи клуба и кто может в них участвовать?",
+    "topic": "meetings"
+  },
+  {
+    "id": 3,
+    "respondent": "R1",
+    "submitted_local": "23.11.2026 14:15",
+    "source_image": "photo_2026-11-28_11-43-35.jpg",
+    "question": "Можно ли прийти на мероприятие с друзьями, которые не состоят в клубе?",
+    "topic": "guests"
+  },
+  {
+    "id": 4,
+    "respondent": "R2",
+    "submitted_local": "23.11.2026 15:38",
+    "source_image": "photo_2026-11-28_11-43-36.jpg",
+    "question": "К кому обратиться, чтобы вступить в Орг отдел?",
+    "topic": "team"
+  },
+  {
+    "id": 5,
+    "respondent": "R2",
+    "submitted_local": "23.11.2026 15:38",
+    "source_image": "photo_2026-11-28_11-43-36.jpg",
+    "question": "Когда будет такой то выезд в ступино?",
+    "topic": "trip"
+  },
+  {
+    "id": 6,
+    "respondent": "R2",
+    "submitted_local": "23.11.2026 15:38",
+    "source_image": "photo_2026-11-28_11-43-36.jpg",
+    "question": "Какие есть прикольные мероприятия? (По типу кино вечера/ларп на йога) И как организовать нечто подобное?",
+    "topic": "ideas"
+  },
+  {
+    "id": 7,
+    "respondent": "R3",
+    "submitted_local": "23.11.2026 17:15",
+    "source_image": "photo_2026-11-28_11-43-36 (2).jpg",
+    "question": "Какие есть мероприятия на ближайшей неделе",
+    "topic": "events"
+  },
+  {
+    "id": 8,
+    "respondent": "R3",
+    "submitted_local": "23.11.2026 17:15",
+    "source_image": "photo_2026-11-28_11-43-36 (2).jpg",
+    "question": "Сколько ещё мест осталось на конкретное мероприятие",
+    "topic": "capacity"
+  },
+  {
+    "id": 9,
+    "respondent": "R3",
+    "submitted_local": "23.11.2026 17:15",
+    "source_image": "photo_2026-11-28_11-43-36 (2).jpg",
+    "question": "Со скольки и до скольки будет это конкретное мероприятие",
+    "topic": "times"
+  },
+  {
+    "id": 10,
+    "respondent": "R4",
+    "submitted_local": "24.11.2026 19:35",
+    "source_image": "photo_2026-11-28_11-43-37.jpg",
+    "question": "Какие мероприятия пройдут на этой неделе и как на них записаться?",
+    "topic": "events"
+  },
+  {
+    "id": 11,
+    "respondent": "R4",
+    "submitted_local": "24.11.2026 19:35",
+    "source_image": "photo_2026-11-28_11-43-37.jpg",
+    "question": "Как вступить в команду организаторов клуба и какие есть направления?",
+    "topic": "team"
+  },
+  {
+    "id": 12,
+    "respondent": "R4",
+    "submitted_local": "24.11.2026 19:35",
+    "source_image": "photo_2026-11-28_11-43-37.jpg",
+    "question": "Где посмотреть фотографии и итоги с прошедших встреч?",
+    "topic": "photos"
+  },
+  {
+    "id": 13,
+    "respondent": "R5",
+    "submitted_local": "25.11.2026 09:55",
+    "source_image": "photo_2026-11-28_11-43-37 (2).jpg",
+    "question": "Какие мероприятия планируются в студклубе в этом месяце и как забронировать проходку или бесплатные билеты?",
+    "topic": "events"
+  },
+  {
+    "id": 14,
+    "respondent": "R5",
+    "submitted_local": "25.11.2026 09:55",
+    "source_image": "photo_2026-11-28_11-43-37 (2).jpg",
+    "question": "Какие творческие студии, музыкальные группы или кружки сейчас работают при студклубе и как туда записаться?",
+    "topic": "studios"
+  },
+  {
+    "id": 15,
+    "respondent": "R5",
+    "submitted_local": "25.11.2026 09:55",
+    "source_image": "photo_2026-11-28_11-43-37 (2).jpg",
+    "question": "Как забронировать репетиционную точку, актовый зал или аппаратуру для студенческого мероприятия?",
+    "topic": "equipment"
+  }
+]

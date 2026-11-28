@@ -1,0 +1,94 @@
+{
+  "label": "Automated acceptance tests (26 cases; not real users)",
+  "cases": 26,
+  "events": 83,
+  "transitions": [
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 18,
+      "mean_seconds": 0.001530222222222222
+    },
+    {
+      "source": "classified",
+      "target": "model_unavailable",
+      "count": 1,
+      "mean_seconds": 0.001906
+    },
+    {
+      "source": "classified",
+      "target": "queued",
+      "count": 4,
+      "mean_seconds": 0.0018042499999999999
+    },
+    {
+      "source": "classified",
+      "target": "refused",
+      "count": 3,
+      "mean_seconds": 0.002164333333333333
+    },
+    {
+      "source": "model_unavailable",
+      "target": "answered",
+      "count": 1,
+      "mean_seconds": 0.001807
+    },
+    {
+      "source": "queued",
+      "target": "answered",
+      "count": 4,
+      "mean_seconds": 0.00176975
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 26,
+      "mean_seconds": 0.0016306538461538461
+    }
+  ],
+  "slowest": {
+    "source": "classified",
+    "target": "refused",
+    "count": 3,
+    "mean_seconds": 0.002164333333333333
+  },
+  "pm4py_version": "2.7.23.15",
+  "dfg": [
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 18
+    },
+    {
+      "source": "classified",
+      "target": "model_unavailable",
+      "count": 1
+    },
+    {
+      "source": "classified",
+      "target": "queued",
+      "count": 4
+    },
+    {
+      "source": "classified",
+      "target": "refused",
+      "count": 3
+    },
+    {
+      "source": "model_unavailable",
+      "target": "answered",
+      "count": 1
+    },
+    {
+      "source": "queued",
+      "target": "answered",
+      "count": 4
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 26
+    }
+  ],
+  "note": "Internal processing only. Telegram delivery, operator wait, and network round-trip are not measured."
+}

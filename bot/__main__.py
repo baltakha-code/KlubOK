@@ -1,0 +1,76 @@
+import json
+import os
+import time
+from .agent import Agent
+from .config import ROOT, load_env
+from .journal import Journal
+from .telegram import Telegram, TelegramError
+
+HELP = ('КлубОК — учебный бот студенческого клуба. Все мероприятия вымышлены.\n'
+        'Спросите про афишу, встречи, кружки и правила участия. Заявки учебные: реальное место не бронируется.\n'
+        '/human — очередь к человеку\n/report — отчёт администратора\n'
+        '/queue — очередь администратора\n'
+        'Не отправляйте личные данные, ссылки с токенами, пароли и коды. '
+        'Текст сообщений не сохраняется. Обращения не пересылаются автоматически.')
+
+
+def handle(message, api, agent, admin):
+    if message.get('chat', {}).get('type') != 'private':
+        return
+    chat_id = message['chat']['id']
+    text = message.get('text', '')
+    parts = text.split(maxsplit=1)
+    command = parts[0].split('@')[0] if parts else ''
+    if command in ('/start', '/help'):
+        reply = HELP
+    elif command in ('/report', '/queue'):
+        if str(chat_id) != admin or not admin:
+            reply = 'Эта команда доступна только администратору.'
+        elif command == '/report':
+            reply = agent.journal.report()
+        else:
+            rows = [e for e in agent.journal.read() if e['activity'] == 'queued'][-20:]
+            reply = '\n'.join(f"№{e['case_id']} · {e['category']} · {e['reason']}" for e in rows) or 'Очередь пуста.'
+    else:
+        reply = agent.respond(text).text
+    api.send(chat_id, reply)
+
+
+def main():
+    load_env()
+    token = os.getenv('TELEGRAM_BOT_TOKEN', '')
+    if not token:
+        raise SystemExit('Заполните TELEGRAM_BOT_TOKEN в локальном файле .env. См. README.md.')
+    api = Telegram(token)
+    journal = Journal(ROOT / 'runtime')
+    agent = Agent(journal)
+    admin = os.getenv('ADMIN_CHAT_ID', '')
+    offset_path = ROOT / 'runtime/offset.txt'
+    offset = int(offset_path.read_text()) if offset_path.exists() else 0
+    print('КлубОК запущен. Остановка: Ctrl+C.', flush=True)
+    while True:
+        try:
+            updates = api.call('getUpdates', offset=offset, timeout=25, allowed_updates=['message'])
+            for update in updates:
+                try:
+                    if 'message' in update:
+                        handle(update['message'], api, agent, admin)
+                except TelegramError as error:
+                    if error.code not in (400, 403):
+                        raise
+                offset = update['update_id'] + 1
+                temp = offset_path.with_suffix('.tmp')
+                temp.write_text(str(offset))
+                temp.replace(offset_path)
+        except TelegramError as error:
+            if error.code in (401, 404, 409):
+                raise SystemExit(f'Остановка: ошибка API {error.code}. Проверьте токен и отсутствие второго экземпляра.') from None
+            print(f'Связь с Telegram недоступна ({error.code}); повтор.', flush=True)
+            time.sleep(max(3, min(error.retry_after, 60)))
+        except KeyboardInterrupt:
+            print('Бот остановлен.')
+            break
+
+
+if __name__ == '__main__':
+    main()

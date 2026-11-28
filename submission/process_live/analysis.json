@@ -1,0 +1,39 @@
+{
+  "label": "Live metadata (includes developer smoke tests)",
+  "cases": 1,
+  "events": 3,
+  "transitions": [
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 1,
+      "mean_seconds": 0.000236
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 1,
+      "mean_seconds": 0.000675
+    }
+  ],
+  "slowest": {
+    "source": "received",
+    "target": "classified",
+    "count": 1,
+    "mean_seconds": 0.000675
+  },
+  "pm4py_version": "2.7.23.15",
+  "dfg": [
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 1
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 1
+    }
+  ],
+  "note": "Internal processing only. Telegram delivery, operator wait, and network round-trip are not measured."
+}

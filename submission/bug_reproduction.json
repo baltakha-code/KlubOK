@@ -1,0 +1,14 @@
+[
+  {
+    "bug": "Пробельное сообщение",
+    "old_code": "text='   '; text.split(maxsplit=1)[0]",
+    "observed": "IndexError: list index out of range",
+    "fixed": true
+  },
+  {
+    "bug": "Пустая база",
+    "old_code": "scores=[]; scores[0][0]",
+    "observed": "IndexError: list index out of range",
+    "fixed": true
+  }
+]
