@@ -1,0 +1,83 @@
+{
+  "label": "Real local Qwen model; 8 developer integration cases",
+  "cases": 8,
+  "events": 30,
+  "transitions": [
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 2,
+      "mean_seconds": 0.001398
+    },
+    {
+      "source": "classified",
+      "target": "model_selected",
+      "count": 4,
+      "mean_seconds": 0.0013024999999999998
+    },
+    {
+      "source": "classified",
+      "target": "queued",
+      "count": 2,
+      "mean_seconds": 0.0014529999999999999
+    },
+    {
+      "source": "model_selected",
+      "target": "answered",
+      "count": 4,
+      "mean_seconds": 0.0011895
+    },
+    {
+      "source": "queued",
+      "target": "answered",
+      "count": 2,
+      "mean_seconds": 0.0013915
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 8,
+      "mean_seconds": 0.098793
+    }
+  ],
+  "slowest": {
+    "source": "received",
+    "target": "classified",
+    "count": 8,
+    "mean_seconds": 0.098793
+  },
+  "pm4py_version": "2.7.23.15",
+  "dfg": [
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 2
+    },
+    {
+      "source": "classified",
+      "target": "model_selected",
+      "count": 4
+    },
+    {
+      "source": "classified",
+      "target": "queued",
+      "count": 2
+    },
+    {
+      "source": "model_selected",
+      "target": "answered",
+      "count": 4
+    },
+    {
+      "source": "queued",
+      "target": "answered",
+      "count": 2
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 8
+    }
+  ],
+  "note": "Internal processing only. Telegram delivery, operator wait, and network round-trip are not measured."
+}

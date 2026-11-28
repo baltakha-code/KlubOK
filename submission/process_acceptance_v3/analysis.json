@@ -1,0 +1,94 @@
+{
+  "label": "Updated timing; 26 technical tests, not real users",
+  "cases": 26,
+  "events": 84,
+  "transitions": [
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 18,
+      "mean_seconds": 0.0013617222222222223
+    },
+    {
+      "source": "classified",
+      "target": "queued",
+      "count": 5,
+      "mean_seconds": 0.0015074
+    },
+    {
+      "source": "classified",
+      "target": "refused",
+      "count": 3,
+      "mean_seconds": 0.0014646666666666669
+    },
+    {
+      "source": "model_unavailable",
+      "target": "answered",
+      "count": 1,
+      "mean_seconds": 0.00171
+    },
+    {
+      "source": "queued",
+      "target": "answered",
+      "count": 4,
+      "mean_seconds": 0.0016605
+    },
+    {
+      "source": "queued",
+      "target": "model_unavailable",
+      "count": 1,
+      "mean_seconds": 0.002101
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 26,
+      "mean_seconds": 0.0014583846153846153
+    }
+  ],
+  "slowest": {
+    "source": "queued",
+    "target": "model_unavailable",
+    "count": 1,
+    "mean_seconds": 0.002101
+  },
+  "pm4py_version": "2.7.23.15",
+  "dfg": [
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 18
+    },
+    {
+      "source": "classified",
+      "target": "queued",
+      "count": 5
+    },
+    {
+      "source": "classified",
+      "target": "refused",
+      "count": 3
+    },
+    {
+      "source": "model_unavailable",
+      "target": "answered",
+      "count": 1
+    },
+    {
+      "source": "queued",
+      "target": "answered",
+      "count": 4
+    },
+    {
+      "source": "queued",
+      "target": "model_unavailable",
+      "count": 1
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 26
+    }
+  ],
+  "note": "Internal processing only. Telegram delivery, operator wait, and network round-trip are not measured."
+}

@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "seconds": 2.056781199999932,
+  "category": "unknown",
+  "scenario": "Real connection refused to loopback port 1; production service left running"
+}

@@ -1,0 +1,116 @@
+{
+  "label": "Telegram developer smoke tests; includes model and case resolution",
+  "cases": 3,
+  "events": 15,
+  "transitions": [
+    {
+      "source": "answered",
+      "target": "sent",
+      "count": 2,
+      "mean_seconds": 0.36085350000000005
+    },
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 1,
+      "mean_seconds": 0.000236
+    },
+    {
+      "source": "classified",
+      "target": "model_selected",
+      "count": 1,
+      "mean_seconds": 0.001159
+    },
+    {
+      "source": "classified",
+      "target": "queued",
+      "count": 1,
+      "mean_seconds": 0.001831
+    },
+    {
+      "source": "human_notified",
+      "target": "resolved",
+      "count": 1,
+      "mean_seconds": 14.296889
+    },
+    {
+      "source": "model_selected",
+      "target": "answered",
+      "count": 1,
+      "mean_seconds": 0.001018
+    },
+    {
+      "source": "queued",
+      "target": "answered",
+      "count": 1,
+      "mean_seconds": 0.001588
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 3,
+      "mean_seconds": 0.06300533333333333
+    },
+    {
+      "source": "sent",
+      "target": "human_notified",
+      "count": 1,
+      "mean_seconds": 0.001402
+    }
+  ],
+  "slowest": {
+    "source": "human_notified",
+    "target": "resolved",
+    "count": 1,
+    "mean_seconds": 14.296889
+  },
+  "pm4py_version": "2.7.23.15",
+  "dfg": [
+    {
+      "source": "answered",
+      "target": "sent",
+      "count": 2
+    },
+    {
+      "source": "classified",
+      "target": "answered",
+      "count": 1
+    },
+    {
+      "source": "classified",
+      "target": "model_selected",
+      "count": 1
+    },
+    {
+      "source": "classified",
+      "target": "queued",
+      "count": 1
+    },
+    {
+      "source": "human_notified",
+      "target": "resolved",
+      "count": 1
+    },
+    {
+      "source": "model_selected",
+      "target": "answered",
+      "count": 1
+    },
+    {
+      "source": "queued",
+      "target": "answered",
+      "count": 1
+    },
+    {
+      "source": "received",
+      "target": "classified",
+      "count": 3
+    },
+    {
+      "source": "sent",
+      "target": "human_notified",
+      "count": 1
+    }
+  ],
+  "note": "Intervals follow recorded events: received includes classification; sent means Telegram API accepted a response (not read receipt); human_notified to resolved measures manual closure when present. Developer tests are not production benchmarks."
+}

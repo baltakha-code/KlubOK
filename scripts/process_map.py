@@ -41,14 +41,15 @@ slowest = max(summary, key=lambda x:x['mean_seconds']) if summary else None
 result = dict(label=args.label, cases=len(cases), events=len(rows), transitions=summary, slowest=slowest,
               pm4py_version=pm4py.__version__,
               dfg=[dict(source=a,target=b,count=int(c)) for (a,b),c in dfg.items()],
-              note='Internal processing only. Telegram delivery, operator wait, and network round-trip are not measured.')
+              note='Intervals follow recorded events: received includes classification; sent means Telegram API accepted a response (not read receipt); human_notified to resolved measures manual closure when present. Developer tests are not production benchmarks.')
 (args.output / 'analysis.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 graph=nx.DiGraph()
 for (a,b),count in dfg.items(): graph.add_edge(a,b,weight=int(count))
 fig, ax=plt.subplots(figsize=(12,7),layout='constrained')
-positions={'received':(-3,0),'classified':(-1,0),'answered':(3,0),
-           'queued':(0.8,-1.5),'refused':(-1,-2.7),'model_unavailable':(0.8,1.5),
-           'model_selected':(0.8,2.8)}
+positions={'received':(-4,0),'classified':(-2,0),'answered':(1,0),
+           'queued':(0,-1.8),'refused':(-2,-3.2),'model_unavailable':(0,3),
+           'model_selected':(0,1.6),'sent':(3,0),'human_notified':(5,0),
+           'send_failed':(3,-1.8),'notify_failed':(5,-1.8),'resolved':(5,-3.2)}
 pos={node:positions.get(node,(0,3.5)) for node in graph}
 nx.draw_networkx(graph,pos,ax=ax,node_color='#dbeafe',node_size=4400,font_size=10,arrowsize=25,width=1.7)
 nx.draw_networkx_edge_labels(graph,pos,edge_labels={(a,b):str(c) for (a,b),c in dfg.items()},ax=ax,font_size=9)

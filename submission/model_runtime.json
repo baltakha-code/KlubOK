@@ -1,0 +1,8 @@
+{
+  "runtime": "Ollama 0.40.19 portable; loopback only; cloud disabled",
+  "model": "qwen2.5:1.5b",
+  "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "size_bytes": 986061892,
+  "runner_backend": "Vulkan",
+  "runtime_exe_sha256": "61bb47664837c91af44e6bb0a9d3237e89ae9d87ed20ecdccf53284125db74b0"
+}

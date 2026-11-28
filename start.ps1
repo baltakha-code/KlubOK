@@ -1,2 +1,2 @@
 Set-Location -LiteralPath $PSScriptRoot
-python -m bot
+python scripts/start_bot.py

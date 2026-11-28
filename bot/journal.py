@@ -1,6 +1,7 @@
 """Metadata only: never store message text, Telegram IDs or usernames here."""
 import hashlib
 import threading
+import time
 import csv
 import json
 import uuid
@@ -59,9 +60,9 @@ class Journal:
         self.lock = threading.RLock()
         self.read()
 
-    def append(self, case_id, category, activity, **metadata):
+    def append(self, case_id, category, activity, *, occurred_at=None, **metadata):
         event = dict(event_id=uuid.uuid4().hex, case_id=case_id,
-                     timestamp=datetime.now(timezone.utc).isoformat(),
+                     timestamp=occurred_at or datetime.now(timezone.utc).isoformat(),
                      category=category, activity=activity, **metadata)
         with self.lock:
             rows = self.read()
@@ -72,10 +73,30 @@ class Journal:
                 stream.flush()
             temporary = self.checkpoint.with_suffix('.tmp')
             temporary.write_text(json.dumps({'count': len(rows) + 1, 'hash': event['hash']}), encoding='utf-8')
-            temporary.replace(self.checkpoint)
+            # Antivirus/indexer may briefly hold the destination on Windows.
+            for attempt in range(8):
+                try:
+                    temporary.replace(self.checkpoint)
+                    break
+                except PermissionError:
+                    if attempt == 7:
+                        raise
+                    time.sleep(min(.01 * 2**attempt, .2))
 
     def read(self):
         return verify(self.path, self.checkpoint)
+
+    def pending(self):
+        events = self.read()
+        resolved = {e['case_id'] for e in events if e['activity'] == 'resolved'}
+        return [e for e in events if e['activity'] == 'queued' and e['case_id'] not in resolved]
+
+    def resolve(self, case_id):
+        event = next((e for e in self.pending() if e['case_id'] == case_id), None)
+        if not event:
+            return False
+        self.append(case_id, event['category'], 'resolved')
+        return True
 
     def report(self):
         events = self.read()
@@ -84,7 +105,8 @@ class Journal:
         return ('Обращений: ' + str(actions['received']) + '\n' +
                 '\n'.join(f'{k}: {v}' for k, v in sorted(categories.items())) +
                 f"\nВ очереди у человека (всего создано): {actions['queued']}\n" +
-                f"Сбоев модели: {actions['model_unavailable']}")
+                f"Сбоев модели: {actions['model_unavailable']}\nОтветов через нейросеть: {actions['model_selected']}\n" +
+                f"Открытых обращений: {len(self.pending())}\nЗакрыто: {actions['resolved']}")
 
     def export(self):
         path = self.folder / 'events.csv'

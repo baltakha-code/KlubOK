@@ -1,14 +1,25 @@
 # Материалы проверки
 
-- acceptance/ — 26 технических обращений / 83 события, не реальные пользователи.
-- integrity_demo/ — подмена в копии синтетического журнала, исходник сохранён.
-- live_snapshot/ — снимок обезличенного Telegram-журнала (1 технический запрос).
-- process_acceptance/ — PM4Py-граф и статистика технического прогона.
-- process_live/ — отдельный анализ снимка Telegram-журнала.
-- unit_tests.txt — 18 успешных тестовых методов.
-- bug_reproduction.json — два воспроизведения дефектов прежнего кода.
+Актуальные успешные результаты:
+- acceptance_v3/RESULTS.md - 26/26 сценариев; 26 обращений / 84 события.
+- unit_tests_latest.txt - 25 успешных методов.
+- model_final/results.json - настоящая qwen2.5:1.5b, 12/15 без правил.
+- model_integration_v2/results.json - 8/8 в полной связке, четыре выбора модели.
+- model_network_outage/ - реальный отказ соединения и запасной ответ.
+- live_snapshot_v2/ и telegram_smoke.json - Telegram-проверка: модель, очередь, закрытие.
+- process_acceptance_v3/, process_model_v2/, process_live_v2/ - соответствующие карты PM4Py.
+- integrity_demo/ - подмена второй записи обнаружена, исходник сохранён.
+- model_runtime.json - версия и отпечатки модели/исполняемого файла, без токена.
 
-Для примера проверки: `python scripts/verify_log.py submission/acceptance/events.jsonl`.
-Проверка изменённой копии должна завершиться с ошибкой и кодом 1:
+Ранние результаты сохранены как история доработки. acceptance_v2 - НЕУДАЧНЫЙ
+прогон, помеченный ABORTED. Его контрольная проверка намеренно не проходит.
+model_live*, model_qwen25* и model_integration - ранние варианты, не итоговая
+оценка. Первые acceptance/, live_snapshot/ и unit_tests.txt относятся к первой версии.
+
+Проверка актуального журнала:
+`python scripts/verify_log.py submission/acceptance_v3/events.jsonl`.
+Изменённая копия должна дать ошибку и код 1:
 `python scripts/verify_log.py submission/integrity_demo/tampered/events.jsonl`.
-Токен, Telegram ID и переписка в материалы не включены.
+
+Все тестовые обращения технические. Они не выданы за ответы участников опроса.
+Токен и Telegram ID в материалы не включены. Имена авторов есть только в отчёте.

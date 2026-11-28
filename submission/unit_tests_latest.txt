@@ -1,0 +1,30 @@
+test_all_survey_questions (test_agent.AgentTests.test_all_survey_questions) ... ok
+test_authorization (test_agent.AgentTests.test_authorization) ... ok
+test_cases (test_agent.AgentTests.test_cases) ... ok
+test_empty_knowledge_base (test_agent.AgentTests.test_empty_knowledge_base) ... ok
+test_handoff_notification_contains_no_user_data (test_agent.AgentTests.test_handoff_notification_contains_no_user_data) ... ok
+test_known_answer_does_not_need_model (test_agent.AgentTests.test_known_answer_does_not_need_model) ... ok
+test_model_gate_and_topic_contract (test_agent.AgentTests.test_model_gate_and_topic_contract) ... ok
+test_model_invalid_output (test_agent.AgentTests.test_model_invalid_output) ... ok
+test_model_outage (test_agent.AgentTests.test_model_outage) ... ok
+test_model_selection (test_agent.AgentTests.test_model_selection) ... ok
+test_no_fake_reservation (test_agent.AgentTests.test_no_fake_reservation) ... ok
+test_no_message_or_identity_in_log (test_agent.AgentTests.test_no_message_or_identity_in_log) ... ok
+test_received_time_includes_classification (test_agent.AgentTests.test_received_time_includes_classification) ... ok
+test_remote_model_endpoint_rejected (test_agent.AgentTests.test_remote_model_endpoint_rejected) ... ok
+test_send_success_and_failure_logged (test_agent.AgentTests.test_send_success_and_failure_logged) ... ok
+test_whitespace_command (test_agent.AgentTests.test_whitespace_command) ... ok
+test_change (test_journal.JournalTests.test_change) ... ok
+test_deleted_file (test_journal.JournalTests.test_deleted_file) ... ok
+test_malformed (test_journal.JournalTests.test_malformed) ... ok
+test_missing_checkpoint (test_journal.JournalTests.test_missing_checkpoint) ... ok
+test_reordering (test_journal.JournalTests.test_reordering) ... ok
+test_transient_windows_replace_lock (test_journal.JournalTests.test_transient_windows_replace_lock) ... ok
+test_truncation (test_journal.JournalTests.test_truncation) ... ok
+test_valid_chain_and_export (test_journal.JournalTests.test_valid_chain_and_export) ... ok
+test_second_instance_denied_and_release (test_process_lock.ProcessLockTests.test_second_instance_denied_and_release) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.294s
+
+OK

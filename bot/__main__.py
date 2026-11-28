@@ -3,15 +3,16 @@ import os
 import time
 from .agent import Agent
 from .config import ROOT, load_env
-from .journal import Journal
+from .journal import Journal, IntegrityError
+from .process_lock import ProcessLock, AlreadyRunning
 from .telegram import Telegram, TelegramError
 
 HELP = ('КлубОК — учебный бот студенческого клуба. Все мероприятия вымышлены.\n'
         'Спросите про афишу, встречи, кружки и правила участия. Заявки учебные: реальное место не бронируется.\n'
         '/human — очередь к человеку\n/report — отчёт администратора\n'
-        '/queue — очередь администратора\n'
+        '/queue — очередь администратора\n/resolve НОМЕР — закрыть обращение (администратор)\n'
         'Не отправляйте личные данные, ссылки с токенами, пароли и коды. '
-        'Текст сообщений не сохраняется. Обращения не пересылаются автоматически.')
+        'Текст сообщений не сохраняется. Администратор получает только номер и категорию обращения.')
 
 
 def handle(message, api, agent, admin):
@@ -23,20 +24,40 @@ def handle(message, api, agent, admin):
     command = parts[0].split('@')[0] if parts else ''
     if command in ('/start', '/help'):
         reply = HELP
-    elif command in ('/report', '/queue'):
+    elif command in ('/report', '/queue', '/resolve'):
         if str(chat_id) != admin or not admin:
             reply = 'Эта команда доступна только администратору.'
         elif command == '/report':
             reply = agent.journal.report()
+        elif command == '/resolve':
+            case_id = parts[1].strip() if len(parts) > 1 else ''
+            if not case_id:
+                reply = 'Укажите номер: /resolve НОМЕР'
+            else:
+                reply = 'Обращение закрыто.' if agent.journal.resolve(case_id) else 'Открытое обращение с таким номером не найдено.'
         else:
-            rows = [e for e in agent.journal.read() if e['activity'] == 'queued'][-20:]
+            rows = agent.journal.pending()[-20:]
             reply = '\n'.join(f"№{e['case_id']} · {e['category']} · {e['reason']}" for e in rows) or 'Очередь пуста.'
     else:
-        reply = agent.respond(text).text
+        answer = agent.respond(text)
+        try:
+            api.send(chat_id, answer.text)
+        except TelegramError as error:
+            agent.journal.append(answer.case_id, answer.category, 'send_failed', reason=str(error.code))
+            raise
+        agent.journal.append(answer.case_id, answer.category, 'sent')
+        if answer.queued and admin:
+            try:
+                if str(chat_id) != admin:
+                    api.send(admin, f'Учебное обращение №{answer.case_id} · {answer.category}. Текст и контакты не передаются. /queue — очередь; /resolve {answer.case_id} — закрыть.')
+                agent.journal.append(answer.case_id, answer.category, 'human_notified')
+            except TelegramError as error:
+                agent.journal.append(answer.case_id, answer.category, 'notify_failed', reason=str(error.code))
+        return
     api.send(chat_id, reply)
 
 
-def main():
+def run():
     load_env()
     token = os.getenv('TELEGRAM_BOT_TOKEN', '')
     if not token:
@@ -70,6 +91,16 @@ def main():
         except KeyboardInterrupt:
             print('Бот остановлен.')
             break
+
+
+def main():
+    try:
+        with ProcessLock(ROOT / 'runtime/bot.lock'):
+            run()
+    except AlreadyRunning:
+        raise SystemExit('Бот уже запущен. Второй экземпляр остановлен.') from None
+    except IntegrityError:
+        raise SystemExit('Проверка целостности журнала не пройдена. Сохраните журнал и checkpoint для разбора; см. README.md.') from None
 
 
 if __name__ == '__main__':

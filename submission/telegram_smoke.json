@@ -1,0 +1,16 @@
+{
+  "bot": "KlubOK_Study_281126_bot",
+  "live_cases": 3,
+  "events": 15,
+  "model_selected": 1,
+  "resolved": 1,
+  "pending": 0,
+  "test_question": "У кого попросить сцену и микрофоны для своего концерта?",
+  "checks": [
+    "Actual local model selected equipment and Telegram displayed the KB answer",
+    "/human created a case; owner received its number",
+    "/resolve closed the case",
+    "Second bot instance was rejected by runtime lock"
+  ],
+  "provenance": "Developer smoke tests via Telegram Desktop; not respondent traffic"
+}

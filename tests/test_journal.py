@@ -19,6 +19,19 @@ class JournalTests(unittest.TestCase):
         self.assertEqual(len(rows[0]['hash']), 64)
         self.assertIn('prev_hash', self.log.export().read_text(encoding='utf-8-sig'))
 
+    def test_transient_windows_replace_lock(self):
+        from unittest.mock import patch
+        original = Path.replace
+        attempts = []
+        def replace(path, destination):
+            attempts.append(1)
+            if len(attempts) < 3: raise PermissionError('temporary sharing violation')
+            return original(path, destination)
+        with patch.object(Path, 'replace', replace):
+            self.log.append('case2', 'knowledge', 'received')
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual(len(self.log.read()), 3)
+
     def test_change(self):
         rows = self.log.read()
         rows[0]['category'] = 'tampered'

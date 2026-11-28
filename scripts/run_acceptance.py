@@ -1,4 +1,5 @@
 """Reproducible developer tests, explicitly separate from live user requests."""
+import argparse
 import json
 import os
 import sys
@@ -9,7 +10,10 @@ from bot.config import ROOT
 from bot.agent import Agent
 from bot.journal import Journal
 
-folder = ROOT / 'submission' / 'acceptance'
+parser=argparse.ArgumentParser()
+parser.add_argument('--output',type=Path,default=ROOT / 'submission/acceptance')
+args=parser.parse_args()
+folder = args.output
 if folder.exists(): raise SystemExit('Acceptance evidence already exists; preserve it.')
 log = Journal(folder)
 agent = Agent(log)
@@ -25,8 +29,8 @@ with patch.dict(os.environ, {'OLLAMA_MODEL': ''}):
         results.append(dict(number=i, input=text if len(text)<100 else '[4001 символ]', expected=expected,
                             actual=result.category, passed=expected == result.category, case_id=result.case_id))
 with patch.dict(os.environ, {'OLLAMA_MODEL': 'unavailable-test'}), patch.object(Agent, 'select_topic', side_effect=OSError):
-    reply = agent.respond('Афиша')
-    results.append(dict(number=len(results)+1, input='Афиша; модель недоступна', expected='fallback',
+    reply = agent.respond('Куда сходить вечером?')
+    results.append(dict(number=len(results)+1, input='Куда сходить вечером?; модель недоступна', expected='fallback',
                         actual='fallback' if 'недоступна' in reply.text else 'failure',
                         passed='недоступна' in reply.text, case_id=reply.case_id))
 (folder / 'results.json').write_text(json.dumps(results, ensure_ascii=False, indent=2),encoding='utf-8')

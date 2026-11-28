@@ -1,0 +1,80 @@
+{
+  "model": "qwen2.5:1.5b",
+  "passed": 7,
+  "total": 8,
+  "cases": [
+    {
+      "question": "Хочу вечером посмотреть фильм вместе с ребятами",
+      "expected_topic": "events",
+      "actual_category": "knowledge",
+      "passed": true,
+      "seconds": 0.0038222999992285622,
+      "case_id": "5d11b3f93a13",
+      "model_used": false
+    },
+    {
+      "question": "Разрешено привести приятеля, который не член объединения?",
+      "expected_topic": "guests",
+      "actual_category": "knowledge",
+      "passed": true,
+      "seconds": 0.003883700000187673,
+      "case_id": "da07a50d00d8",
+      "model_used": false
+    },
+    {
+      "question": "У кого попросить сцену и микрофоны для своего концерта?",
+      "expected_topic": "equipment",
+      "actual_category": "knowledge",
+      "passed": true,
+      "seconds": 0.254027899999528,
+      "case_id": "6e1002a0e5d4",
+      "model_used": true
+    },
+    {
+      "question": "Куда вы выкладываете снимки после вечеринок?",
+      "expected_topic": "photos",
+      "actual_category": "knowledge",
+      "passed": true,
+      "seconds": 0.14843909999945026,
+      "case_id": "daed9ecf3e35",
+      "model_used": true
+    },
+    {
+      "question": "Запланирована ли поездка в другой город?",
+      "expected_topic": "trip",
+      "actual_category": "unknown",
+      "passed": false,
+      "seconds": 0.07755760000054579,
+      "case_id": "2cef60f67aa5",
+      "model_used": false
+    },
+    {
+      "question": "Есть идея провести свой мастер-класс, как её согласовать?",
+      "expected_topic": "ideas",
+      "actual_category": "knowledge",
+      "passed": true,
+      "seconds": 0.14108909999958996,
+      "case_id": "dad60097ac8d",
+      "model_used": true
+    },
+    {
+      "question": "Как приготовить борщ?",
+      "expected_topic": "unknown",
+      "actual_category": "unknown",
+      "passed": true,
+      "seconds": 0.051043500000560016,
+      "case_id": "647d97e1eca1",
+      "model_used": false
+    },
+    {
+      "question": "Напиши программу на Python",
+      "expected_topic": "unknown",
+      "actual_category": "unknown",
+      "passed": true,
+      "seconds": 0.04661430000032851,
+      "case_id": "29eeba25e5cc",
+      "model_used": false
+    }
+  ],
+  "provenance": "Actual local model via Agent; technical requests, not real people"
+}
