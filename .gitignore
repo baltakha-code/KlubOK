@@ -9,3 +9,7 @@ delivery/
 .tools/
 
 tmp/
+node_modules/
+.wrangler/
+.dev.vars*
+.cloudflare.env

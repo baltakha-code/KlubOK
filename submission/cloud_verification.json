@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-12-06T17:42:29.246655+00:00",
+  "webhook_url": "https://klubok-bot.klubok-cloud.workers.dev/telegram",
+  "pending_updates": 0,
+  "webhook_error": null,
+  "local_polling_paused": true,
+  "verified_checkpoint": {
+    "count": 24,
+    "hash": "353627c7925fdda0a20f651b254799870af120be7b0e0a6de9216ae551a2c673"
+  },
+  "telegram_ui_check": "Equipment question sent and matching KB reply visibly received after cloud cutover."
+}

@@ -13,7 +13,7 @@ files=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode('utf-8').
 files=[name for name in files if name]
 for name in files:
     parts=Path(name).parts
-    if name=='.env' or parts[0] in ('.git','.venv','.tools','runtime','delivery'):
+    if name in ('.env','.cloudflare.env') or any(part in ('node_modules','.wrangler') for part in parts) or parts[0] in ('.git','.venv','.tools','runtime','delivery'):
         raise SystemExit('Unsafe tracked path: '+name)
     data=(root/name).read_bytes()
     if re.search(rb'\b[0-9]{8,}:[A-Za-z0-9_-]{30,}\b',data):

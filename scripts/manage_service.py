@@ -6,6 +6,9 @@ ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
 parser.add_argument('action',choices=['start','stop','status'])
 args=parser.parse_args()
+if args.action == 'start':
+    from cloud_guard import require_local_mode
+    require_local_mode()
 folder=ROOT/'runtime';folder.mkdir(exist_ok=True)
 if args.action in ('start','stop'):
     (folder/'service_control.json').write_text(json.dumps({'enabled':args.action=='start'}),encoding='utf-8')

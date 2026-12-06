@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-06T17:37:52.418107+00:00",
+  "worker_url": "https://klubok-bot.klubok-cloud.workers.dev",
+  "migrated_events": 19,
+  "migration_hash": "2c9bd20ae69620ba93e0e0aad627dba52b7786704c9b0fa88e7c5d9f841628a9",
+  "webhook_configured": true,
+  "local_polling_paused": true,
+  "pending_updates": 0,
+  "plan": "Cloudflare Free; no payment method or paid plan configured"
+}

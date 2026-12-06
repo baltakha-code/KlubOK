@@ -1,0 +1,13 @@
+{
+  "name": "klubok-bot",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": true,
+  "observability": {"enabled": false},
+  "ai": {"binding": "AI"},
+  "vars": {"AI_MODEL": "@cf/qwen/qwen3.8-27b"},
+  "durable_objects": {
+    "bindings": [{"name": "BOT_STATE", "class_name": "BotState"}]
+  },
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["BotState"]}]
+}

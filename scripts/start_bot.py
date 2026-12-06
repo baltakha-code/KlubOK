@@ -10,6 +10,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from bot.config import load_env
 load_env()
+from cloud_guard import require_local_mode
+require_local_mode()
 if os.getenv('OLLAMA_MODEL'):
     try:
         runpy.run_path(str(ROOT/'scripts/start_model.py'),run_name='__main__')
