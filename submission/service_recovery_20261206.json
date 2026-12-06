@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-06",
+  "task": "KlubOK-AlwaysOn",
+  "watchdog_check_seconds": 5,
+  "test": "Owned bot process terminated; supervisor restarted it with a new PID",
+  "passed": true,
+  "restart_count": 1,
+  "keep_awake": true,
+  "unit_test_methods": 29,
+  "unit_tests_passed": true,
+  "scope": "Current Windows user session; computer must remain powered and online"
+}

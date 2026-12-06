@@ -1,2 +1,8 @@
 Set-Location -LiteralPath $PSScriptRoot
-python scripts/start_bot.py
+$serviceTask = Get-ScheduledTask -TaskName 'KlubOK-AlwaysOn' -ErrorAction SilentlyContinue
+if ($serviceTask) {
+    python scripts/manage_service.py start
+    Start-ScheduledTask -TaskName 'KlubOK-AlwaysOn'
+} else {
+    python scripts/start_bot.py
+}
