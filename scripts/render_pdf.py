@@ -20,6 +20,7 @@ styles.add(ParagraphStyle(name='BodyRU',fontName='Arial',fontSize=10,leading=14,
 styles.add(ParagraphStyle(name='HeadingRU',fontName='Arial-Bold',fontSize=14,leading=18,spaceBefore=13,spaceAfter=8,keepWithNext=True,textColor=colors.HexColor('#17447c')))
 styles.add(ParagraphStyle(name='CellRU',fontName='Arial',fontSize=8,leading=11))
 styles.add(ParagraphStyle(name='CoverRU',fontName='Arial-Bold',fontSize=29,leading=36,textColor=colors.HexColor('#17447c'),spaceAfter=18))
+styles.add(ParagraphStyle(name='SourceRU',fontName='Arial',fontSize=8.5,leading=11,spaceAfter=3))
 def inline(text):
     text=html.escape(text).replace('—','-').replace('–','-')
     return re.sub(r'`([^`]+)`',r'<font name="Consolas">\1</font>',text)
@@ -28,8 +29,8 @@ story=[Spacer(1,38*mm),Paragraph('КлубОК',styles['CoverRU']),
        Paragraph('Основы бизнес-информатики',styles['BodyRU']),Spacer(1,18*mm),
        Paragraph('Владислав Балтаханов<br/>Михаил Звонарь',styles['HeadingRU']),
        Paragraph('Группа ИБМ6-12Б',styles['BodyRU']),Spacer(1,10*mm),
-       Paragraph('Состояние проекта: 28 ноября 2026<br/>Дата защиты: не сообщена',styles['BodyRU']),
-       Spacer(1,12*mm),Paragraph('Учебный студклуб. Демонстрационные сведения о мероприятиях.<br/>Использование ИИ и оставшиеся условия раскрыты в отчёте.',styles['BodyRU']),PageBreak()]
+       Paragraph('Отчёт подготовлен 6 декабря 2026',styles['BodyRU']),
+       Spacer(1,12*mm),Paragraph('Учебный студенческий клуб<br/>Telegram-бот с облачной обработкой обращений',styles['BodyRU']),PageBreak()]
 paragraph=[];table=[]
 def flush():
     if paragraph:
@@ -53,16 +54,31 @@ for line in (ROOT/'docs/REPORT.md').read_text(encoding='utf-8').splitlines()+[''
     if line.startswith('## '):
         flush();story.append(Paragraph(inline(line[3:]),styles['HeadingRU']))
     elif line.startswith('- '):
-        flush();story.append(Paragraph('• '+inline(line[2:]),styles['BodyRU']))
+        flush();story.append(Paragraph('• '+inline(line[2:]),styles['SourceRU']))
     else:paragraph.append(line.strip())
-story.extend([PageBreak(),Paragraph('Приложение А. Схема работы',styles['HeadingRU']),Image(str(ROOT/'docs/flow.png'),width=165*mm,height=220*mm),PageBreak(),Paragraph('Приложение Б. Карта процесса PM4Py',styles['HeadingRU'])])
+story.extend([PageBreak(),Paragraph('Приложение А. Рукописная схема работы',styles['HeadingRU']),Paragraph('Предоставленная фотография схемы. На рисунке показана локальная модель; в действующей облачной версии выбор темы выполняется Workers AI, журнал хранится в SQLite Durable Object.',styles['BodyRU']),Image(str(ROOT/'docs/flow_handwritten.jpg'),width=160*mm,height=224*mm),PageBreak(),Paragraph('Приложение Б. Карта процесса PM4Py',styles['HeadingRU'])])
 for label,path in [('Технический прогон 26 обращений, не реальные пользователи','process_acceptance_v3'),('Снимок Telegram-журнала: техническая проверка разработчика','process_live_v2')]:
     story.append(Paragraph(label,styles['BodyRU']))
     story.append(Image(str(ROOT/f'submission/{path}/process.png'),width=178*mm,height=104*mm))
 story.extend([PageBreak(),Paragraph('Приложение В. Процесс с настоящей моделью',styles['HeadingRU']),Paragraph('8 технических интеграционных обращений; не реальный пользовательский поток.',styles['BodyRU']),Image(str(ROOT/'submission/process_model_v2/process.png'),width=178*mm,height=104*mm)])
 def footer(canvas,doc):
     canvas.saveState();canvas.setFont('Arial',8);canvas.setFillColor(colors.HexColor('#64748b'))
-    canvas.drawString(16*mm,10*mm,'КлубОК | ИБМ6-12Б | 28.11.2026');canvas.drawRightString(194*mm,10*mm,str(doc.page));canvas.restoreState()
+    canvas.drawString(16*mm,10*mm,'КлубОК | ИБМ6-12Б | 06.12.2026');canvas.drawRightString(194*mm,10*mm,str(doc.page));canvas.restoreState()
 out=ROOT/'output/pdf/KlubOK_report.pdf';out.parent.mkdir(parents=True,exist_ok=True)
 SimpleDocTemplate(str(out),pagesize=A4,leftMargin=16*mm,rightMargin=16*mm,topMargin=16*mm,bottomMargin=18*mm,title='КлубОК - отчёт о проекте',author='Владислав Балтаханов; Михаил Звонарь').build(story,onFirstPage=footer,onLaterPages=footer)
 print(out)
+
+# The technical specification is also delivered as a separate one-page PDF.
+spec=[]; lines=[]
+spec_style=ParagraphStyle(name='SpecBody',fontName='Arial',fontSize=9.5,leading=12.5,spaceAfter=7)
+def spec_flush():
+    if lines:
+        spec.append(Paragraph(inline(' '.join(lines)),spec_style));lines.clear()
+for line in (ROOT/'docs/SPEC.md').read_text(encoding='utf-8').splitlines()+['']:
+    if not line.strip():spec_flush()
+    elif line.startswith('# '):
+        spec_flush();spec.append(Paragraph(inline(line[2:]),styles['HeadingRU']))
+    else:lines.append(line.strip())
+spec_out=ROOT/'output/pdf/KlubOK_spec.pdf'
+SimpleDocTemplate(str(spec_out),pagesize=A4,leftMargin=17*mm,rightMargin=17*mm,topMargin=14*mm,bottomMargin=16*mm,title='КлубОК - техническое задание',author='Владислав Балтаханов; Михаил Звонарь').build(spec,onFirstPage=footer,onLaterPages=footer)
+print(spec_out)
