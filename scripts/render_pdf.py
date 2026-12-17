@@ -23,6 +23,7 @@ styles.add(ParagraphStyle(name='CoverRU',fontName='Arial-Bold',fontSize=29,leadi
 styles.add(ParagraphStyle(name='SourceRU',fontName='Arial',fontSize=8.5,leading=11,spaceAfter=3))
 def inline(text):
     text=html.escape(text).replace('—','-').replace('–','-')
+    text=re.sub(r'https?://[^\s<>()`]+',lambda m:'<a href="%s" color="#17447c"><u>%s</u></a>'%(m.group(),m.group()),text)
     return re.sub(r'`([^`]+)`',r'<font name="Consolas">\1</font>',text)
 story=[Spacer(1,38*mm),Paragraph('КлубОК',styles['CoverRU']),
        Paragraph('Отчёт о проекте «Агент-сотрудник»',styles['HeadingRU']),

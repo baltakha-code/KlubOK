@@ -60,7 +60,7 @@ Copy-Item .env.example .env                     # затем откройте .e
 | Как принимается решение | [Правила и выбор темы](cloud/src/core.mjs) · [Telegram, очередь и журнал](cloud/src/worker.mjs) |
 | Как проверяли | [26 сценариев](submission/acceptance_v3/RESULTS.md) · [Подмена записи](submission/integrity_demo/result.txt) · [Карта процесса](submission/process_acceptance_v3/process.png) |
 | Как использовали ИИ | [Журнал промптов](docs/PROMPT_LOG.md) · [Две ошибки с разбором](docs/AI_CORRECTIONS.md) |
-| Подготовка к защите | [Демонстрация](docs/DEFENSE.md) · [Разбор кода](docs/CODE_WALKTHROUGH.md) · [Текст отчёта](docs/REPORT.md) |
+| Подготовка к защите | [Шпаргалка для двоих](docs/DEFENSE_CHEATSHEET.md) · [Самостоятельные правки и хэш-цепочка](docs/SELF_WORK.md) · [Демонстрация](docs/DEFENSE.md) · [Разбор кода](docs/CODE_WALKTHROUGH.md) · [Текст отчёта](docs/REPORT.md) |
 | Восстановление 17 декабря | [Что изменено, выбор модели, проверка в Telegram](docs/RECOVERY_20261217.md) · [журнал проверки](submission/live_telegram_20261217/) · [26 сценариев, v4](submission/acceptance_v4_20261217/RESULTS.md) |
 
 ## Облачная версия (6–17 декабря 2026; сейчас не активна)
