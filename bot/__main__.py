@@ -30,8 +30,11 @@ def handle(message, api, agent, admin):
         elif command == '/report':
             reply = agent.journal.report()
         elif command == '/verify':
-            events = agent.journal.read()  # raises IntegrityError if chain/checkpoint is broken
-            reply = f"Цепочка хэшей цела: событий {len(events)}, последний хэш {events[-1]['hash'][:16] if events else '-'}…"
+            try:
+                events = agent.journal.read()  # raises IntegrityError if chain/checkpoint is broken
+                reply = f"Цепочка хэшей цела: событий {len(events)}, последний хэш {events[-1]['hash'][:16] if events else '-'}…"
+            except IntegrityError as error:
+                reply = f'ЦЕПОЧКА НАРУШЕНА: {error}. Сохраните events.jsonl и checkpoint.json для разбора, не удаляйте их.'
         elif command == '/resolve':
             case_id = parts[1].strip() if len(parts) > 1 else ''
             if not case_id:

@@ -132,8 +132,27 @@ class AgentTests(unittest.TestCase):
                 self.assertEqual(call.call_count,1)
                 sent=json.loads(call.call_args.args[0].data)
                 self.assertIn('unknown', sent['format']['properties']['topic']['enum'])
+            with patch('urllib.request.urlopen', return_value=response({'topic':'events'})) as call:
+                self.agent.select_topic('test', 'я' * 4000)
+                self.assertEqual(len(json.loads(call.call_args.args[0].data)['messages'][-1]['content']), 300)
             with patch('urllib.request.urlopen', return_value=response({'topic':'events'})), patch('time.monotonic',side_effect=[0,16]):
                 with self.assertRaises(TimeoutError): self.agent.select_topic('test','Вечер клуба')
+
+    def test_verify_command_reports_intact_and_broken_chain(self):
+        from bot.__main__ import handle
+        from unittest.mock import Mock
+        api = Mock()
+        self.agent.respond('Афиша')
+        handle({'chat': {'id': 7, 'type': 'private'}, 'text': '/verify'}, api, self.agent, '7')
+        self.assertIn('цела', api.send.call_args.args[1])
+        handle({'chat': {'id': 8, 'type': 'private'}, 'text': '/verify'}, api, self.agent, '7')
+        self.assertIn('только администратору', api.send.call_args.args[1])
+        lines = self.journal.path.read_text(encoding='utf-8').splitlines()
+        lines[1] = lines[1].replace('classified', 'tampered')
+        self.journal.path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        handle({'chat': {'id': 7, 'type': 'private'}, 'text': '/verify'}, api, self.agent, '7')
+        self.assertIn('НАРУШЕНА', api.send.call_args.args[1])
+        self.assertIn('line 2', api.send.call_args.args[1])
 
     def test_handoff_notification_contains_no_user_data(self):
         from bot.__main__ import handle

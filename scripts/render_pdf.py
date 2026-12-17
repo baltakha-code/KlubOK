@@ -30,8 +30,8 @@ story=[Spacer(1,38*mm),Paragraph('КлубОК',styles['CoverRU']),
        Paragraph('Основы бизнес-информатики',styles['BodyRU']),Spacer(1,18*mm),
        Paragraph('Владислав Балтаханов<br/>Михаил Звонарь',styles['HeadingRU']),
        Paragraph('Группа ИБМ6-12Б',styles['BodyRU']),Spacer(1,10*mm),
-       Paragraph('Отчёт подготовлен 6 декабря 2026',styles['BodyRU']),
-       Spacer(1,12*mm),Paragraph('Учебный студенческий клуб<br/>Telegram-бот с облачной обработкой обращений',styles['BodyRU']),PageBreak()]
+       Paragraph('Отчёт подготовлен 6 декабря 2026, обновлён 17 декабря 2026',styles['BodyRU']),
+       Spacer(1,12*mm),Paragraph('Учебный студенческий клуб<br/>Telegram-бот с локальной нейросетью (Ollama, Qwen 2.5 3B)',styles['BodyRU']),PageBreak()]
 paragraph=[];table=[]
 def flush():
     if paragraph:
@@ -64,7 +64,7 @@ for label,path in [('Технический прогон 26 обращений, 
 story.extend([PageBreak(),Paragraph('Приложение В. Процесс с настоящей моделью',styles['HeadingRU']),Paragraph('8 технических интеграционных обращений; не реальный пользовательский поток.',styles['BodyRU']),Image(str(ROOT/'submission/process_model_v2/process.png'),width=178*mm,height=104*mm)])
 def footer(canvas,doc):
     canvas.saveState();canvas.setFont('Arial',8);canvas.setFillColor(colors.HexColor('#64748b'))
-    canvas.drawString(16*mm,10*mm,'КлубОК | ИБМ6-12Б | 06.12.2026');canvas.drawRightString(194*mm,10*mm,str(doc.page));canvas.restoreState()
+    canvas.drawString(16*mm,10*mm,'КлубОК | ИБМ6-12Б | обновлено 17.12.2026');canvas.drawRightString(194*mm,10*mm,str(doc.page));canvas.restoreState()
 out=ROOT/'output/pdf/KlubOK_report.pdf';out.parent.mkdir(parents=True,exist_ok=True)
 SimpleDocTemplate(str(out),pagesize=A4,leftMargin=16*mm,rightMargin=16*mm,topMargin=16*mm,bottomMargin=18*mm,title='КлубОК - отчёт о проекте',author='Владислав Балтаханов; Михаил Звонарь').build(story,onFirstPage=footer,onLaterPages=footer)
 print(out)

@@ -10,6 +10,7 @@ from .config import ROOT
 
 # Local model budget (seconds). A warm 3B model answers in ~1-2 s; the rest covers a cold start.
 MODEL_BUDGET = 15
+MODEL_INPUT_LIMIT = 300  # characters of the user message sent to the model
 
 # Plain-Russian description of each KB topic: the model chooses by meaning, not by keywords.
 TOPIC_DESCRIPTIONS = {
@@ -135,7 +136,8 @@ class Agent:
         messages = [{'role': 'system', 'content': system}]
         for question, topic in FEW_SHOT:
             messages += [{'role': 'user', 'content': question}, {'role': 'assistant', 'content': json.dumps({'topic': topic})}]
-        messages.append({'role': 'user', 'content': text})
+        # Only the beginning matters for topic choice; a 4000-character message must not exhaust the time budget.
+        messages.append({'role': 'user', 'content': text[:MODEL_INPUT_LIMIT]})
         payload = {'model': model, 'stream': False, 'think': False, 'keep_alive': '60m',
                    'format': {'type': 'object', 'properties': {'topic': {'type': 'string', 'enum': list(topics) + ['unknown']}},
                               'required': ['topic'], 'additionalProperties': False},

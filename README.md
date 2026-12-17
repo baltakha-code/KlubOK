@@ -11,7 +11,7 @@
 Бот работает **локально** на компьютере студентов: Telegram long polling и локальная нейросеть **qwen2.5:3b (Ollama)**.
 Облачные лимиты и платные API не используются. Облачный Worker не удалён, но Telegram на него больше не указывает.
 Бот отвечает, пока компьютер включён и вы вошли в Windows. Что изменилось и почему: [docs/RECOVERY_20261217.md](docs/RECOVERY_20261217.md).
-Разбор кода для защиты: [docs/CODE_WALKTHROUGH.md](docs/CODE_WALKTHROUGH.md).
+Разбор кода для защиты: [docs/CODE_WALKTHROUGH.md](docs/CODE_WALKTHROUGH.md). Подготовка к защите: [PDF](output/pdf/ПОДГОТОВКА_К_ЗАЩИТЕ.pdf). Соответствие требованиям задания: [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
 
 ### Запуск на Windows (с нуля)
 
@@ -61,7 +61,7 @@ Copy-Item .env.example .env                     # затем откройте .e
 | Как проверяли | [26 сценариев](submission/acceptance_v3/RESULTS.md) · [Подмена записи](submission/integrity_demo/result.txt) · [Карта процесса](submission/process_acceptance_v3/process.png) |
 | Как использовали ИИ | [Журнал промптов](docs/PROMPT_LOG.md) · [Две ошибки с разбором](docs/AI_CORRECTIONS.md) |
 | Подготовка к защите | [Шпаргалка для двоих](docs/DEFENSE_CHEATSHEET.md) · [Самостоятельные правки и хэш-цепочка](docs/SELF_WORK.md) · [Демонстрация](docs/DEFENSE.md) · [Разбор кода](docs/CODE_WALKTHROUGH.md) · [Текст отчёта](docs/REPORT.md) |
-| Восстановление 17 декабря | [Что изменено, выбор модели, проверка в Telegram](docs/RECOVERY_20261217.md) · [журнал проверки](submission/live_telegram_20261217/) · [26 сценариев, v4](submission/acceptance_v4_20261217/RESULTS.md) |
+| Восстановление 17 декабря | [Что изменено, выбор модели, проверка в Telegram](docs/RECOVERY_20261217.md) · [журнал проверки](submission/live_telegram_20261217/) · [52 проверки с настоящей моделью](submission/final_check_20261217/RESULTS.md) · [26 сценариев, v5](submission/acceptance_v5_20261217/RESULTS.md) |
 
 ## Облачная версия (6–17 декабря 2026; сейчас не активна)
 
@@ -78,12 +78,12 @@ Copy-Item .env.example .env                     # затем откройте .e
 Из корня проекта в PowerShell, с Python 3.11+ и Node.js с модулем `node:sqlite` (проверено на Node.js 26):
 
 ```powershell
-python -m unittest discover -s tests -v
+py -m unittest discover -s tests -v
 node --test cloud/test/cloud.test.mjs
 ```
 
 Эти проверки используют временные данные и имитацию внешних сервисов.
-Для нового прогона 26 сценариев выполните `python scripts/run_acceptance.py --output runtime/check-01`.
+Для нового прогона 26 сценариев выполните `py scripts/run_acceptance.py --output runtime/check-01`; прогон с настоящей моделью: `py scripts/final_check.py --output runtime/check-02`.
 Каждый прогон требует новой папки, чтобы сохранить предыдущие результаты.
 
 ## Отдельная локальная копия с нуля
@@ -91,15 +91,15 @@ node --test cloud/test/cloud.test.mjs
 1. Установите Python 3.11+ и создайте **собственного тестового бота** через `/newbot` в BotFather. Для базового запуска внешние пакеты Python не нужны.
 2. Из корня проекта выполните `Copy-Item .env.example .env`. Впишите токен в `TELEGRAM_BOT_TOKEN` внутри `.env`. Для команд администратора задайте свой числовой `ADMIN_CHAT_ID`. Сохраните файл только на компьютере.
 3. Оставьте `OLLAMA_MODEL` пустым для работы по правилам или настройте [локальную модель Ollama](docs/LOCAL_TOOLS.md).
-4. Выполните `python scripts/start_bot.py`. Откройте своего бота, отправьте `/start`. Для остановки нажмите Ctrl+C.
+4. Выполните `py scripts/start_bot.py`. Откройте своего бота, отправьте `/start`. Для остановки нажмите Ctrl+C.
 
 Локальная версия получает сообщения через long polling. Не подключайте к ней токен действующего облачного бота.
-Для экспорта локального журнала используйте `python scripts/export_log.py`, для анализа — `python scripts/analyze_log.py`, для проверки — `python scripts/verify_log.py`.
+Для экспорта локального журнала используйте `py scripts/export_log.py`, для анализа — `py scripts/analyze_log.py`, для проверки — `py scripts/verify_log.py`.
 [Повторный анализ и сборка PDF](docs/LOCAL_TOOLS.md) описаны отдельно.
 
 ## Сборка архива для LMS
 
-В чистой рабочей копии Git выполните `python scripts/package_submission.py`.
+В чистой рабочей копии Git выполните `py scripts/package_submission.py`.
 Скрипт проверяет пути и распространённые форматы токенов в истории текущей ветки,
 затем формирует `delivery/KlubOK_submission.zip` с файлами, историей и контрольными суммами.
 Проверьте содержимое вручную перед передачей, особенно скриншоты опроса.

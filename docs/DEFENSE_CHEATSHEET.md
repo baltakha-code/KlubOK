@@ -39,28 +39,28 @@ qwen2.5:3b на нашем компьютере; облачная нейросе
 «В каждой записи есть hash самой записи и prev_hash предыдущей. Подменили одну — цепочка рвётся. Удалили хвост — ловит checkpoint».
 Показать готовый опыт: [integrity_demo/result.txt](../submission/integrity_demo/result.txt). Рабочий журнал **не ломать**.
 
-**5. Итог (В, ~30 с).** Тесты: 29 Python, 13 Worker, 26 сценариев; честно: «Что делал ИИ — записано в отчёте, самостоятельные части: …» (заполните по факту).
+**5. Итог (В, ~30 с).** Тесты: 30 Python, 13 Worker, 26 сценариев и 52 проверки с настоящей моделью (`final_check_20261217`); честно: «Что делал ИИ — записано в отчёте, самостоятельные части: …» (заполните по факту).
 
 ## Требования задания → где в коде
 
 | Требование | Где смотреть |
 |---|---|
-| F1 приём текста и ответ | [bot/__main__.py](../bot/__main__.py) `handle` (стр. 18–57), цикл `run` (стр. 63+, `getUpdates` стр. 77) |
+| F1 приём текста и ответ | [bot/__main__.py](../bot/__main__.py) `handle` (стр. 18–59), цикл `run` (стр. 66+, `getUpdates` стр. 80) |
 | F2 база ≥ 15 записей | [data/knowledge.json](../data/knowledge.json) (15 записей, 11 тем), [SURVEY](SURVEY.md) |
-| F3 ≥ 4 категории | `respond`, [bot/agent.py](../bot/agent.py) стр. 61–115: knowledge, request, complaint, unknown, refusal, invalid |
-| F4 передача человеку ≥ 3 случая | `queue` стр. 57; жалоба (стр. 73), заявка/«человек» (стр. 75), неуверенность (`uncertain`) |
+| F3 ≥ 4 категории | `respond`, [bot/agent.py](../bot/agent.py) стр. 62–116: knowledge, request, complaint, unknown, refusal, invalid |
+| F4 передача человеку ≥ 3 случая | `queue` стр. 58; жалоба (стр. 74), заявка/«человек» (стр. 76), неуверенность (`uncertain`) |
 | F5 журнал без персональных данных | `Journal.append`, [bot/journal.py](../bot/journal.py) стр. 63–84 |
 | F6 хэш-цепочка и отдельная проверка | `event_hash` стр. 20, `verify` стр. 26, скрипт [scripts/verify_log.py](../scripts/verify_log.py), `/verify` в `__main__.py` стр. 32 |
 | F7 `/report` | `Journal.report` стр. 101, `handle` стр. 30 |
-| F8 запреты ≥ 5 | [SPEC.md](SPEC.md) (список), отказы в `respond` стр. 68–72 |
-| F9 сбой нейросети | `respond` стр. 89–96 (перехват ошибок) и 109–113 (`model_unavailable`); тест в `tests/test_agent.py` |
+| F8 запреты ≥ 5 | [SPEC.md](SPEC.md) (список), отказы в `respond` стр. 69–73 |
+| F9 сбой нейросети | `respond` стр. 90–97 (перехват ошибок) и 111–114 (`model_unavailable`, `model_selected`); тест в `tests/test_agent.py` |
 | Ответ ≤ 15 с | `MODEL_BUDGET = 15`, `agent.py` стр. 12; реально 1–2 с |
 | README, нет секретов, ≥ 3 модуля | [README.md](../README.md); `.env` в `.gitignore`; модули `agent`, `journal`, `telegram`, `config`, `process_lock` |
 
 ## Код, который нужно уметь открыть и пояснить
 
-1. [bot/agent.py](../bot/agent.py) стр. 61–115 `respond`: порядок проверок, «правила первые, модель последняя».
-2. [bot/agent.py](../bot/agent.py) стр. 117–152 `select_topic`: только 127.0.0.1; промпт с темами и 6 примерами; JSON-схема с `enum` (стр. 140) — модель физически не может вернуть
+1. [bot/agent.py](../bot/agent.py) стр. 62–116 `respond`: порядок проверок, «правила первые, модель последняя».
+2. [bot/agent.py](../bot/agent.py) стр. 118–153 `select_topic`: только 127.0.0.1; промпт с темами и 6 примерами; JSON-схема с `enum` (стр. 142) — модель физически не может вернуть
    постороннее; `temperature 0`; таймаут 15 с; проверка результата.
 3. [bot/journal.py](../bot/journal.py) стр. 20–51 и 63–84: хэш, проверка, дозапись с атомарным checkpoint.
 4. [scripts/supervise_bot.py](../scripts/supervise_bot.py): перезапуск за ~5 с, подъём Ollama, блокировка второго экземпляра.

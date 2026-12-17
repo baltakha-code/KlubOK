@@ -13,6 +13,7 @@ test_no_message_or_identity_in_log (test_agent.AgentTests.test_no_message_or_ide
 test_received_time_includes_classification (test_agent.AgentTests.test_received_time_includes_classification) ... ok
 test_remote_model_endpoint_rejected (test_agent.AgentTests.test_remote_model_endpoint_rejected) ... ok
 test_send_success_and_failure_logged (test_agent.AgentTests.test_send_success_and_failure_logged) ... ok
+test_verify_command_reports_intact_and_broken_chain (test_agent.AgentTests.test_verify_command_reports_intact_and_broken_chain) ... ok
 test_whitespace_command (test_agent.AgentTests.test_whitespace_command) ... ok
 test_change (test_journal.JournalTests.test_change) ... ok
 test_deleted_file (test_journal.JournalTests.test_deleted_file) ... ok
@@ -29,6 +30,6 @@ test_pause_stops_only_owned_child (test_supervisor.SupervisorTests.test_pause_st
 test_status_is_written_without_credentials (test_supervisor.SupervisorTests.test_status_is_written_without_credentials) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.470s
+Ran 30 tests in 0.377s
 
 OK
