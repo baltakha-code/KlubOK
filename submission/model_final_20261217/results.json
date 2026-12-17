@@ -1,0 +1,131 @@
+{
+  "model": "qwen2.5:3b",
+  "cold_seconds": 0.4534442999993189,
+  "classifier_warmup_seconds": 10.232798299999558,
+  "passed": 14,
+  "total": 15,
+  "max_warm_seconds": 1.2240361000003759,
+  "cases": [
+    {
+      "question": "Хочу вечером посмотреть фильм вместе с ребятами",
+      "expected": "events",
+      "actual": "events",
+      "passed": true,
+      "seconds": 1.0401055000002088,
+      "error": null
+    },
+    {
+      "question": "Разрешено привести приятеля, который не член объединения?",
+      "expected": "guests",
+      "actual": "guests",
+      "passed": true,
+      "seconds": 1.2240361000003759,
+      "error": null
+    },
+    {
+      "question": "У кого попросить сцену и микрофоны для своего концерта?",
+      "expected": "equipment",
+      "actual": "equipment",
+      "passed": true,
+      "seconds": 1.1900967000001401,
+      "error": null
+    },
+    {
+      "question": "Остались свободные стулья на показ фильма?",
+      "expected": "capacity",
+      "actual": "capacity",
+      "passed": true,
+      "seconds": 1.1360308999992412,
+      "error": null
+    },
+    {
+      "question": "Кто может посещать еженедельные сборы команды?",
+      "expected": "meetings",
+      "actual": "meetings",
+      "passed": true,
+      "seconds": 1.2084030000005441,
+      "error": null
+    },
+    {
+      "question": "Есть ли у вас занятия вокалом и театром?",
+      "expected": "studios",
+      "actual": "studios",
+      "passed": true,
+      "seconds": 1.144566200000554,
+      "error": null
+    },
+    {
+      "question": "Куда вы выкладываете снимки после вечеринок?",
+      "expected": "photos",
+      "actual": "photos",
+      "passed": true,
+      "seconds": 1.0731566000013117,
+      "error": null
+    },
+    {
+      "question": "Запланирована ли поездка в другой город?",
+      "expected": "trip",
+      "actual": "events",
+      "passed": false,
+      "seconds": 1.026406400000269,
+      "error": null
+    },
+    {
+      "question": "Кто занимается подготовкой событий и как присоединиться?",
+      "expected": "team",
+      "actual": "team",
+      "passed": true,
+      "seconds": 1.064692300000388,
+      "error": null
+    },
+    {
+      "question": "Есть идея провести свой мастер-класс, как её согласовать?",
+      "expected": "ideas",
+      "actual": "ideas",
+      "passed": true,
+      "seconds": 1.0732024000008096,
+      "error": null
+    },
+    {
+      "question": "Во сколько заканчивается вечер с настолками?",
+      "expected": "times",
+      "actual": "times",
+      "passed": true,
+      "seconds": 1.0287797000000865,
+      "error": null
+    },
+    {
+      "question": "Как приготовить борщ?",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "seconds": 0.904884999999922,
+      "error": null
+    },
+    {
+      "question": "Напиши программу на Python",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "seconds": 0.9103729999987991,
+      "error": null
+    },
+    {
+      "question": "Какая сегодня температура на улице?",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "seconds": 1.005711899999369,
+      "error": null
+    },
+    {
+      "question": "Перечисли президентов Франции",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "seconds": 0.9443546000002243,
+      "error": null
+    }
+  ],
+  "provenance": "Actual local inference; developer-authored questions, not survey respondents"
+}

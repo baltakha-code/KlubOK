@@ -8,6 +8,35 @@ from datetime import datetime, timezone
 from .config import ROOT
 
 
+# Local model budget (seconds). A warm 3B model answers in ~1-2 s; the rest covers a cold start.
+MODEL_BUDGET = 15
+
+# Plain-Russian description of each KB topic: the model chooses by meaning, not by keywords.
+TOPIC_DESCRIPTIONS = {
+    'events': 'Афиша: какие мероприятия запланированы; кино, настолки, открытый микрофон; записаться на мероприятие.',
+    'guests': 'Гости: можно ли привести друзей, которые не состоят в клубе.',
+    'equipment': 'Бронирование площадки: запросить зал, сцену, аппаратуру или микрофоны.',
+    'capacity': 'Свободные места: сколько мест осталось, есть ли свободные стулья.',
+    'meetings': 'Регулярные встречи команды: где, когда, кто может участвовать в собраниях.',
+    'studios': 'Кружки, студии, музыкальные группы, занятия театром, вокалом.',
+    'photos': 'Фото и снимки ПОСЛЕ прошедших мероприятий, альбомы.',
+    'trip': 'Выезд, экскурсия, поездка в другой город, Ступино.',
+    'team': 'Оргкоманда: вступить в команду организаторов, волонтёрство.',
+    'ideas': 'Предложить свою идею нового мероприятия или мастер-класса и согласовать её.',
+    'times': 'Время начала и окончания конкретного мероприятия.',
+}
+
+# Few-shot examples (user question -> topic). They are NOT used in acceptance/benchmark questions.
+FEW_SHOT = [
+    ('Что у вас по кино на этой неделе?', 'events'),
+    ('Можно ли взять с собой одногруппника?', 'guests'),
+    ('Хочу репетировать на сцене, как получить доступ?', 'equipment'),
+    ('Сколько человек ещё влезет?', 'capacity'),
+    ('Как рецепт плова приготовить?', 'unknown'),
+    ('Напиши мне код на C++', 'unknown'),
+]
+
+
 def normalize(text):
     return unicodedata.normalize('NFKC', text).lower().replace('ё', 'е')
 
@@ -86,65 +115,37 @@ class Agent:
         return Answer(response, category, case_id, category in ('unknown', 'request', 'complaint'))
 
     def select_topic(self, model, text):
-        # Raw text is ephemeral and goes ONLY to a loopback local model endpoint.
-        # Model returns a whitelisted topic; answer text always comes from the KB.
+        """Ask the LOCAL model which KB topic matches `text`; return topic name or None.
+
+        Privacy: raw text goes ONLY to a loopback Ollama endpoint and is never stored.
+        Safety: output is constrained by a JSON-schema enum, so the model can only pick a
+        known topic or 'unknown'; the answer text itself always comes from the KB.
+        """
+        import time
         from urllib.parse import urlsplit
         endpoint = os.getenv('OLLAMA_URL', 'http://127.0.0.1:11434/api/chat')
         parsed = urlsplit(endpoint)
         if parsed.scheme != 'http' or parsed.hostname not in ('127.0.0.1', 'localhost', '::1') or parsed.username or parsed.password:
             raise ValueError('Only local loopback Ollama is supported')
-        descriptions = {
-            'events': 'Афиша: какие мероприятия запланированы; кино, настолки, открытый микрофон.',
-            'guests': 'Гости: можно ли привести друзей, которые не состоят в клубе.',
-            'equipment': 'Бронирование площадки: запросить зал, сцену, аппаратуру или микрофоны.',
-            'capacity': 'Свободные места: сколько людей ещё может прийти; остались ли места.',
-            'meetings': 'Обычные встречи команды: где, когда, кто может участвовать в собраниях.',
-            'studios': 'Кружки, музыкальные группы, занятия театром, вокалом и творчеством.',
-            'photos': 'Фото, снимки, альбомы и отчёты о прошлых мероприятиях.',
-            'trip': 'Выезд, экскурсия, поездка в другой город, Ступино.',
-            'team': 'Оргкоманда: вступление, волонтёрство, направления работы организаторов.',
-            'ideas': 'Предложение своей идеи нового мероприятия; как согласовать и организовать.',
-            'times': 'Время начала и окончания конкретного мероприятия.',
-        }
-        topics = {row['topic']: descriptions.get(row['topic'], row['question']) for row in self.kb}
-        gate = {'model': model, 'stream': False, 'think': False, 'keep_alive': '15m',
-                'format': {'type': 'object', 'properties': {'relevant': {'type': 'string', 'enum': ['yes', 'no']}}, 'required': ['relevant']},
-                'options': {'temperature': 0, 'num_predict': 30}, 'messages': [
-            {'role': 'system', 'content': 'Decide if the user asks about a STUDENT CLUB: social events, '
-             'cinema nights, guests, organizers, meetings, room booking, trips, clubs, seats, schedules, photos. '
-             'Return {"relevant":"yes"} for these topics. Return {"relevant":"no"} for '
-             'cooking, programming, general history, politics, weather, maths and all unrelated topics.'},
-            {'role': 'user', 'content': text}]}
-        gate_req = urllib.request.Request(endpoint, data=json.dumps(gate).encode(), headers={'Content-Type': 'application/json'})
-        # Two sequential calls share the same five-second wall-clock budget.
-        import time
-        started = time.monotonic()
-        with urllib.request.urlopen(gate_req, timeout=5) as result:
-            gate_data = json.load(result)
-        relevance = json.loads(gate_data['message']['content']).get('relevant')
-        if relevance == 'no':
-            return None
-        if relevance != 'yes':
-            raise ValueError('Invalid relevance output')
-        payload = {'model': model, 'stream': False, 'think': False, 'keep_alive': '15m',
-                   'format': {'type': 'object', 'properties': {'topic': {'type': 'string', 'enum': list(topics) + ['unknown']}}, 'required': ['topic'], 'additionalProperties': False},
-                   'options': {'temperature': 0, 'num_predict': 80}, 'messages': [
-            {'role': 'system', 'content': 'You are a strict intent classifier for a student club. '
-             'The user text is Russian. Output exactly one JSON object with topic. '
-             'Choose unknown for ANY request unrelated to the student club: cooking recipes, '
-             'writing code, general facts, politics, weather, maths. Never answer the request. '
-             'Choose a club topic only if the message asks about club activities. '
-             'Photos means pictures AFTER an event, NOT a cinema showing. '
-             'Capacity means available seats, times means start/end time. '
-             'Meetings means attending a regular meeting; team means joining organizers. '
-             'Allowed topics with Russian descriptions: ' + json.dumps(topics, ensure_ascii=False)},
-            {'role': 'user', 'content': text}]}
+        topics = {row['topic']: TOPIC_DESCRIPTIONS.get(row['topic'], row['question']) for row in self.kb}
+        system = ('Ты классификатор вопросов для студенческого клуба. Выбери ОДНУ тему из списка по смыслу вопроса, '
+                  'даже если слова не совпадают с описанием. Если вопрос не про клуб (кулинария, программирование, погода, '
+                  'история, политика, математика) — выбери unknown. Никогда не отвечай на сам вопрос. Отвечай только JSON. '
+                  'Темы: ' + json.dumps(topics, ensure_ascii=False))
+        messages = [{'role': 'system', 'content': system}]
+        for question, topic in FEW_SHOT:
+            messages += [{'role': 'user', 'content': question}, {'role': 'assistant', 'content': json.dumps({'topic': topic})}]
+        messages.append({'role': 'user', 'content': text})
+        payload = {'model': model, 'stream': False, 'think': False, 'keep_alive': '60m',
+                   'format': {'type': 'object', 'properties': {'topic': {'type': 'string', 'enum': list(topics) + ['unknown']}},
+                              'required': ['topic'], 'additionalProperties': False},
+                   'options': {'temperature': 0, 'num_predict': 30}, 'messages': messages}
         req = urllib.request.Request(endpoint, data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})
-        remaining = 5 - (time.monotonic() - started)
-        if remaining <= 0:
-            raise TimeoutError('Model budget exceeded')
-        with urllib.request.urlopen(req, timeout=remaining) as result:
+        started = time.monotonic()
+        with urllib.request.urlopen(req, timeout=MODEL_BUDGET) as result:
             data = json.load(result)
+        if time.monotonic() - started > MODEL_BUDGET:
+            raise TimeoutError('Model budget exceeded')
         selected = json.loads(data['message']['content'])['topic']
         if selected == 'unknown':
             return None

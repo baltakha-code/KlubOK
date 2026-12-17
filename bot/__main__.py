@@ -10,7 +10,7 @@ from .telegram import Telegram, TelegramError
 HELP = ('КлубОК — учебный бот студенческого клуба. Все мероприятия вымышлены.\n'
         'Спросите про афишу, встречи, кружки и правила участия. Заявки учебные: реальное место не бронируется.\n'
         '/human — очередь к человеку\n/report — отчёт администратора\n'
-        '/queue — очередь администратора\n/resolve НОМЕР — закрыть обращение (администратор)\n'
+        '/queue — очередь администратора\n/resolve НОМЕР — закрыть обращение (администратор)\n/verify — проверка целостности журнала (администратор)\n'
         'Не отправляйте личные данные, ссылки с токенами, пароли и коды. '
         'Текст сообщений не сохраняется. Администратор получает только номер и категорию обращения.')
 
@@ -24,11 +24,14 @@ def handle(message, api, agent, admin):
     command = parts[0].split('@')[0] if parts else ''
     if command in ('/start', '/help'):
         reply = HELP
-    elif command in ('/report', '/queue', '/resolve'):
+    elif command in ('/report', '/queue', '/resolve', '/verify'):
         if str(chat_id) != admin or not admin:
             reply = 'Эта команда доступна только администратору.'
         elif command == '/report':
             reply = agent.journal.report()
+        elif command == '/verify':
+            events = agent.journal.read()  # raises IntegrityError if chain/checkpoint is broken
+            reply = f"Цепочка хэшей цела: событий {len(events)}, последний хэш {events[-1]['hash'][:16] if events else '-'}…"
         elif command == '/resolve':
             case_id = parts[1].strip() if len(parts) > 1 else ''
             if not case_id:

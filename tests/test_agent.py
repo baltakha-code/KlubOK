@@ -116,7 +116,7 @@ class AgentTests(unittest.TestCase):
             self.assertEqual(self.agent.respond('Афиша').category, 'knowledge')
             model.assert_not_called()
 
-    def test_model_gate_and_topic_contract(self):
+    def test_model_topic_contract(self):
         from unittest.mock import MagicMock
         import io
         def response(payload):
@@ -124,13 +124,15 @@ class AgentTests(unittest.TestCase):
             result.__enter__.return_value=io.BytesIO(json.dumps({'message':{'content':json.dumps(payload)}}).encode())
             return result
         with patch.dict(os.environ, {'OLLAMA_URL':'http://127.0.0.1:11434/api/chat'}):
-            with patch('urllib.request.urlopen', return_value=response({'relevant':'no'})) as call:
+            with patch('urllib.request.urlopen', return_value=response({'topic':'unknown'})) as call:
                 self.assertIsNone(self.agent.select_topic('test','Как готовить суп?'))
                 self.assertEqual(call.call_count,1)
-            with patch('urllib.request.urlopen',side_effect=[response({'relevant':'yes'}),response({'topic':'events'})]) as call:
+            with patch('urllib.request.urlopen', return_value=response({'topic':'events'})) as call:
                 self.assertEqual(self.agent.select_topic('test','Хочу на вечер клуба'),'events')
-                self.assertEqual(call.call_count,2)
-            with patch('urllib.request.urlopen', return_value=response({'relevant':'yes'})), patch('time.monotonic',side_effect=[0,6]):
+                self.assertEqual(call.call_count,1)
+                sent=json.loads(call.call_args.args[0].data)
+                self.assertIn('unknown', sent['format']['properties']['topic']['enum'])
+            with patch('urllib.request.urlopen', return_value=response({'topic':'events'})), patch('time.monotonic',side_effect=[0,16]):
                 with self.assertRaises(TimeoutError): self.agent.select_topic('test','Вечер клуба')
 
     def test_handoff_notification_contains_no_user_data(self):

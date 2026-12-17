@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$pythonPath = (Get-Command python).Source
+$pythonPath = (& py -c 'import sys;print(sys.executable)').Trim()
 $pythonWindowless = Join-Path (Split-Path -Parent $pythonPath) 'pythonw.exe'
 if (-not (Test-Path -LiteralPath $pythonWindowless)) { throw 'pythonw.exe was not found' }
 $watchdogPath = Join-Path $projectRoot 'scripts\supervise_bot.py'

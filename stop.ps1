@@ -1,2 +1,2 @@
 Set-Location -LiteralPath $PSScriptRoot
-python scripts/manage_service.py stop
+py scripts/manage_service.py stop
