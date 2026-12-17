@@ -25,6 +25,16 @@ function fixture() {
 }
 const update=(id,text,chat=123)=>({update_id:id,message:{text,chat:{id:chat,type:'private'}}});
 
+test('cloud questions, keywords and answers match the Python knowledge base',async()=>{
+  const source = await readFile(new URL('../../data/knowledge.json',import.meta.url),'utf8');
+  assert.deepEqual(KB,JSON.parse(source));
+  assert.equal(new Set(KB.map(row => row.id)).size,KB.length);
+  // The model returns only a topic. Any question under it must give the same answer.
+  for (const row of KB) {
+    assert.ok(row.answer.trim());
+    assert.equal(row.answer,KB.find(candidate => candidate.topic === row.topic).answer,row.topic);
+  }
+});
 test('all 15 real survey questions retain a deterministic KB answer',()=>{
   assert.equal(KB.length,15);
   for (const row of KB) {const result=route(row.question);assert.equal(result.category,'knowledge');assert.equal(result.entry.topic,row.topic);}
