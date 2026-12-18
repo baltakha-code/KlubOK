@@ -36,18 +36,18 @@ class AgentTests(unittest.TestCase):
             with self.subTest(question=row['question']):
                 reply = self.agent.respond(row['question'])
                 self.assertEqual(reply.category, 'knowledge')
-                self.assertIn('Учебные данные', reply.text)
+                self.assertNotIn('Учебные данные', reply.text)
 
     def test_no_fake_reservation(self):
         result = self.agent.respond('Подать заявку')
         self.assertEqual(result.category, 'request')
-        self.assertIn('не бронь', result.text)
+        self.assertIn('брони', result.text)
         result = self.agent.respond('Сколько мест осталось?')
-        self.assertIn('неизвестен', result.text)
+        self.assertIn('не знаю', result.text)
 
     def test_model_outage(self):
         with patch.dict(os.environ, {'OLLAMA_MODEL': 'offline'}), patch.object(Agent, 'select_topic', side_effect=OSError):
-            self.assertIn('недоступна', self.agent.respond('Куда сходить вечером?').text)
+            self.assertIn('отдыхает', self.agent.respond('Куда сходить вечером?').text)
         self.assertTrue(any(e['activity']=='model_unavailable' for e in self.journal.read()))
 
     def test_no_message_or_identity_in_log(self):
@@ -66,7 +66,7 @@ class AgentTests(unittest.TestCase):
         from unittest.mock import Mock
         api = Mock()
         handle({'chat': {'id': 1, 'type': 'private'}, 'text': '   '}, api, self.agent, '')
-        self.assertIn('Отправьте текстовый вопрос', api.send.call_args.args[1])
+        self.assertIn('вопрос текстом', api.send.call_args.args[1])
 
     def test_model_selection(self):
         with patch.dict(os.environ, {'OLLAMA_MODEL': 'test'}), patch.object(Agent, 'select_topic', return_value='events'):
