@@ -2,6 +2,7 @@ import json
 import os
 import time
 from .agent import Agent
+from .applications import EVENTS, STATUS, ticket_text
 from .config import ROOT, load_env
 from .journal import Journal, IntegrityError
 from .process_lock import ProcessLock, AlreadyRunning
@@ -13,6 +14,74 @@ HELP = ('Привет! Я КлубОК — бот студенческого к�
         '/queue — очередь администратора\n/resolve НОМЕР — закрыть обращение (администратор)\n/verify — проверка целостности журнала (администратор)\n'
         'Не отправляйте личные данные, ссылки с токенами, пароли и коды. '
         'Текст сообщений не сохраняется. Администратор получает только номер и категорию обращения.')
+
+
+def event_line(key):
+    e = EVENTS[key]
+    return f"{e['name']} — {e['date']}, {e['time']}, {e['place']}"
+
+
+def admin_buttons(case_id):
+    return [[{'text': 'Выдать билет', 'callback_data': f'a:issue:{case_id}'}],
+            [{'text': 'Отклонить заявку', 'callback_data': f'a:reject:{case_id}'}],
+            [{'text': 'Закрыть обращение', 'callback_data': f'a:close:{case_id}'}]]
+
+
+def handle_callback(cb, api, agent, admin):
+    chat_id = cb['message']['chat']['id']
+    parts = cb.get('data', '').split(':')
+    note = ''
+    if parts[0] == 'ev' and len(parts) == 2 and parts[1] in EVENTS:
+        api.send(chat_id, f'Подать заявку на мероприятие?\n{event_line(parts[1])}',
+                 inline=[[{'text': 'Подтвердить', 'callback_data': f'ok:{parts[1]}'}, {'text': 'Отмена', 'callback_data': 'no'}]])
+    elif parts[0] == 'ok' and len(parts) == 2 and parts[1] in EVENTS:
+        case_id = agent.apps.create(chat_id, parts[1])
+        if not case_id:
+            api.send(chat_id, 'У вас уже есть активная заявка на это мероприятие.')
+        else:
+            agent.journal.append(case_id, 'application', 'queued', reason='event:' + parts[1])
+            api.send(chat_id, f'Заявка №{case_id} принята.\n{event_line(parts[1])}\nСтатус: {STATUS["pending"]}. '
+                              'Когда администратор рассмотрит её, я пришлю уведомление.')
+            if admin:
+                try:
+                    api.send(admin, f'Новая заявка №{case_id}\n{event_line(parts[1])}\nСтатус: {STATUS["pending"]}', inline=admin_buttons(case_id))
+                    agent.journal.append(case_id, 'application', 'human_notified')
+                except TelegramError as error:
+                    agent.journal.append(case_id, 'application', 'notify_failed', reason=str(error.code))
+    elif parts[0] == 'no':
+        api.send(chat_id, 'Хорошо, заявку не подаю.')
+    elif parts[0] == 'a' and len(parts) == 3:
+        if not admin or str(cb.get('from', {}).get('id')) != admin or str(chat_id) != admin:
+            note = 'Только для администратора.'
+        else:
+            action, case_id = parts[1], parts[2]
+            app, error = agent.apps.transition(case_id, action)
+            if error:
+                note = error
+            else:
+                event = event_line(app['event'])
+                agent.journal.append(case_id, 'application', {'issue': 'ticket_issued', 'reject': 'rejected', 'close': 'closed'}[action])
+                if action in ('reject', 'close'):
+                    agent.journal.resolve(case_id)
+                if action == 'issue':
+                    user_text = f'Заявка №{case_id} одобрена!\n\n' + ticket_text(app)
+                elif action == 'reject':
+                    user_text = f'Заявка №{case_id} ({event}) отклонена.'
+                else:
+                    user_text = f'Обращение №{case_id} ({event}) закрыто.'
+                try:
+                    api.send(app['chat_id'], user_text)
+                    note = 'Готово, пользователь уведомлён.'
+                except TelegramError:
+                    agent.journal.append(case_id, 'application', 'send_failed')
+                    note = 'Статус изменён, но уведомить пользователя не удалось.'
+    if cb.get('id'):
+        try:
+            api.call('answerCallbackQuery', callback_query_id=cb['id'], text=note[:190])
+        except TelegramError:
+            pass
+    if note and parts[0] == 'a':
+        api.send(chat_id, note)
 
 
 def handle(message, api, agent, admin):
@@ -42,8 +111,18 @@ def handle(message, api, agent, admin):
             else:
                 reply = 'Обращение закрыто.' if agent.journal.resolve(case_id) else 'Открытое обращение с таким номером не найдено.'
         else:
-            rows = agent.journal.pending()[-20:]
-            reply = '\n'.join(f"№{e['case_id']} · {e['category']} · {e['reason']}" for e in rows) or 'Очередь пуста.'
+            apps = agent.apps.open_items()
+            others = [e for e in agent.journal.pending() if e['case_id'] not in apps][-20:]
+            for case_id, a in list(apps.items())[-20:]:
+                api.send(chat_id, f"Заявка №{case_id}\n{event_line(a['event'])}\nПодана: {a['created']}\nСтатус: {STATUS[a['status']]}"
+                         + (f"\nБилет: {a['ticket']}" if a['ticket'] else ''), inline=admin_buttons(case_id))
+            reply = '\n'.join(f"№{e['case_id']} · {e['category']} · {e['reason']}" for e in others) or ('' if apps else 'Очередь пуста.')
+            if not reply:
+                return
+    elif text.strip().lower().rstrip('!. ') == 'подать заявку':
+        api.send(chat_id, 'На какое мероприятие подаём заявку? Выберите из афиши:',
+                 inline=[[{'text': event_line(k), 'callback_data': 'ev:' + k}] for k in EVENTS])
+        return
     else:
         answer = agent.respond(text)
         try:
@@ -77,11 +156,13 @@ def run():
     print('КлубОК запущен. Остановка: Ctrl+C.', flush=True)
     while True:
         try:
-            updates = api.call('getUpdates', offset=offset, timeout=25, allowed_updates=['message'])
+            updates = api.call('getUpdates', offset=offset, timeout=25, allowed_updates=['message', 'callback_query'])
             for update in updates:
                 try:
                     if 'message' in update:
                         handle(update['message'], api, agent, admin)
+                    elif 'callback_query' in update and 'message' in update['callback_query']:
+                        handle_callback(update['callback_query'], api, agent, admin)
                 except TelegramError as error:
                     if error.code not in (400, 403):
                         raise

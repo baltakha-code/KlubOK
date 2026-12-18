@@ -32,8 +32,8 @@ class Telegram:
             raise TelegramError(result.get('error_code', 0))
         return result['result']
 
-    def send(self, chat_id, text):
-        return self.call('sendMessage', chat_id=chat_id, text=text[:4000],
-                         reply_markup={'keyboard': [[{'text': 'Афиша'}, {'text': 'Подать заявку'}],
-                                                    [{'text': '/human'}, {'text': '/help'}]],
-                                       'resize_keyboard': True})
+    def send(self, chat_id, text, inline=None):
+        markup = {'inline_keyboard': inline} if inline else {
+            'keyboard': [[{'text': 'Афиша'}, {'text': 'Подать заявку'}], [{'text': '/human'}, {'text': '/help'}]],
+            'resize_keyboard': True}
+        return self.call('sendMessage', chat_id=chat_id, text=text[:4000], reply_markup=markup)

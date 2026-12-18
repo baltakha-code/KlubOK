@@ -6,6 +6,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from .config import ROOT
+from .applications import Applications
 
 
 # Local model budget (seconds). A warm 3B model answers in ~1-2 s; the rest covers a cold start.
@@ -58,6 +59,7 @@ class Answer:
 class Agent:
     def __init__(self, journal):
         self.journal = journal
+        self.apps = Applications(journal.folder)
         self.kb = json.loads((ROOT / 'data/knowledge.json').read_text(encoding='utf-8'))
 
     def queue(self, case_id, category, reason):
